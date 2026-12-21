@@ -2,7 +2,7 @@
 
 **Night delivery lost ₹6.32 lakh over eight weeks.** The average night order generated ₹48.71 after rider and packaging costs. Its share of the store bill was ₹70.23, leaving **−₹21.52 per delivery**. Daytime deliveries contributed ₹97.17 each.
 
-[Open the live Streamlit dashboard](https://zippto-night-owl-rs-26.epicjet512.chatgpt.site/) · [Low-bandwidth view](https://zippto-night-owl-rs-26.epicjet512.chatgpt.site/lite) · [Read the PDF report](https://zippto-night-owl-rs-26.epicjet512.chatgpt.site/Zippto-Night-Owl.pdf) · [One-page CFO memo](report/CFO-Memo.pdf) · [12 answers and SQL](results/answers.md)
+[Open the live Streamlit dashboard](https://zippto-night-owl-rahmaan.streamlit.app/) · [Read the PDF report](report/Zippto-Night-Owl.pdf) · [One-page CFO memo](report/CFO-Memo.pdf) · [12 answers and SQL](results/answers.md)
 
 **Decision.** Restore the ₹25 fee. Run a four-week paid pilot in Bengaluru and test fewer open stores in Mumbai. Pause Hyderabad and Gurugram where closing the shift eliminates the cost. Protect delivery times and track all-hours contribution per customer before expanding.
 
@@ -30,14 +30,14 @@ All four cities lost money at night. The per-order losses were ₹1.77 in Bengal
 | M2 · Unit economics | [Model and store calendar](sql/01_model.sql), [city and hour SQL](sql/03_economics.sql), [cost build-up](results/economics.csv), [calendar audit](results/store_calendar.csv) |
 | M3 · All 12 answers | [Answer table with queries](results/answers.md), [CSV](results/answers.csv), [runnable SQL](sql/02_answers.sql), report pp. 8–9 |
 | M4 · Experiment | [User-level SQL](sql/04_users.sql), [methods](src/experiment.py), [sample split](results/randomisation.csv), [balance](results/balance.csv), [effects](results/experiment.csv), [adjustment](results/adjusted.csv), [weekly lift](results/weekly.csv) |
-| M5 · Dashboard | [Live Streamlit app](https://zippto-night-owl-rs-26.epicjet512.chatgpt.site/), [Python](streamlit_app.py), [aggregation SQL](sql/05_dashboard.sql) |
+| M5 · Dashboard | [Live Streamlit app](https://zippto-night-owl-rahmaan.streamlit.app/), [Python](streamlit_app.py), [aggregation SQL](sql/05_dashboard.sql) |
 | M6 · Decision | [CFO memo](report/CFO-Memo.pdf), [complete report](report/Zippto-Night-Owl.pdf) |
 | M7 · AI judgement | [Checks and an AI mistake](WALKTHROUGH.md#where-ai-helped-and-where-it-was-wrong), report p. 10 |
 | Bonus · Daytime, forecast, data chat | [Daytime cohorts](results/daytime.csv), [forecast](results/forecast.csv), [backtest](results/backtest.csv), Ask the data tab in the app |
 
 ## Dashboard
 
-The public app runs Streamlit in the browser through stlite. Its first visit loads Python and Streamlit from a CDN. The [quick view](https://zippto-night-owl-rs-26.epicjet512.chatgpt.site/lite) uses the same aggregate data without loading Python.
+The live dashboard runs on Streamlit Community Cloud. For a lighter version with the same aggregate data, choose **Quick view** in the dashboard header.
 
 - Choose a city, hour band, launch week and experiment group. Select a city to reveal the store filter. W1 begins on 28 September, W8 on 16 November. All dates use IST.
 - Six metrics and the contribution breakdown reflect the selection. The chart keeps all weeks for context and highlights a selected week. The peer table retains all stores in a chosen city.
