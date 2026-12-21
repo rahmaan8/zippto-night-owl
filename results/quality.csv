@@ -1,0 +1,8 @@
+step,before,affected,after,action
+UTC,340249,102224,340249,"Add 05:30 to UTC only, keep app wall time"
+City,340249,102359,340249,Map store_id to canonical city. Keep raw label for audit
+Duplicate event IDs,340249,3702,336547,"Keep one normalised event per full order_id, including -R"
+Tests,336547,900,335647,Exclude flagged events
+Cancellations,335647,8661,326986,Exclude from delivery base
+Refund events,326986,10005,316981,Sum negative GMV by parent and attach to delivery
+Pre-launch deliveries,316981,143255,173726,Retain as baseline only

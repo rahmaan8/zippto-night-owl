@@ -1,0 +1,37 @@
+Q,Question,Answer,DuckDB SQL
+01,"Delivered orders, all 16 weeks",delivered_orders = 316981,SELECT count(*) AS delivered_orders FROM delivered;
+02,"Net GMV since launch, ranked (INR)","rank = 1, city = Bengaluru, net_gmv_inr = 32123771.74 / rank = 2, city = Mumbai, net_gmv_inr = 29164027.49 / rank = 3, city = Gurugram, net_gmv_inr = 17017372.66 / rank = 4, city = Hyderabad, net_gmv_inr = 16815852.52","SELECT rank() OVER (ORDER BY sum(net_gmv) DESC) AS rank,
+       city, sum(net_gmv) AS net_gmv_inr
+FROM post GROUP BY city ORDER BY rank;"
+03,Night share since launch (%),night_pct = 16.8904,"SELECT round(100.0*count(*) FILTER (WHERE band='Night')/count(*),4)
+       AS night_pct FROM post;"
+04,Average gross order value (INR),"band = Night, aov_inr = 475.08 / band = Day, aov_inr = 575.30","SELECT band,round(avg(gmv),2) AS aov_inr
+FROM post GROUP BY band ORDER BY band DESC;"
+05,Delivered within the promised time (%),"band = Night, on_time_pct = 80.3122 / band = Day, on_time_pct = 66.5840","SELECT band,round(100.0*avg(on_time),4) AS on_time_pct
+FROM post GROUP BY band ORDER BY band DESC;"
+06,Contribution per order including every store-night (INR),"band = Night, cm_per_order_inr = -21.52 / band = Day, cm_per_order_inr = 97.17","SELECT band,round(sum(cm)/sum(n),2) AS cm_per_order_inr
+FROM ledger GROUP BY band ORDER BY band DESC;"
+07,City with lowest night contribution per order (INR),"city = Hyderabad, cm_per_order_inr = -52.14","SELECT city,round(sum(cm)/sum(n),2) AS cm_per_order_inr
+FROM ledger WHERE band='Night'
+GROUP BY city ORDER BY sum(cm)/sum(n) LIMIT 1;"
+08,Night repeat rate among night customers (%),"repeaters = 7687, buyers = 8968, repeat_pct = 85.7159","WITH buyers AS (
+  SELECT customer_id,count(*) AS n FROM post
+  WHERE band='Night' GROUP BY customer_id
+)
+SELECT count(*) FILTER (WHERE n>=2) AS repeaters,count(*) AS buyers,
+       round(100.0*avg((n>=2)::INT),4) AS repeat_pct FROM buyers;"
+09,Refunded GMV as a share of gross GMV (%),"band = Night, refund_pct = 2.7188 / band = Day, refund_pct = 1.8104","SELECT band,round(100.0*sum(refund)/sum(gmv),4) AS refund_pct
+FROM post GROUP BY band ORDER BY band DESC;"
+10,Duplicate event rows removed before other exclusions,duplicates = 3702,SELECT count(*)-count(DISTINCT order_id) AS duplicates FROM raw_orders;
+11,UTC timestamps among all raw rows,utc_rows = 102224,"SELECT count(*) AS utc_rows FROM raw_orders WHERE ends_with(created_at,'Z');"
+12,Night orders per assigned user and relative lift (%),"free_delivery = 0.746706, control = 0.650129, lift_pct = 14.8550","WITH users AS (
+  SELECT a.customer_id,a.experiment_group,count(p.order_id) AS n
+  FROM assignment a LEFT JOIN post p
+    ON a.customer_id=p.customer_id AND p.band='Night'
+  GROUP BY 1,2
+), rates AS (
+  SELECT avg(n) FILTER (WHERE experiment_group='free_delivery') AS f,
+         avg(n) FILTER (WHERE experiment_group='control') AS c FROM users
+)
+SELECT round(f,6) AS free_delivery,round(c,6) AS control,
+       round(100*(f/c-1),4) AS lift_pct FROM rates;"

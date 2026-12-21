@@ -1,0 +1,6 @@
+status,is_test,raw_rows,distinct_ids,duplicates
+CANCELLED,False,8762,8661,101
+CANCELLED,True,31,30,1
+DELIVERED,False,320442,316981,3461
+DELIVERED,True,886,870,16
+REFUNDED,False,10128,10005,123

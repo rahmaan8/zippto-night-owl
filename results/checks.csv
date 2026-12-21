@@ -1,0 +1,27 @@
+check,actual,expected
+Raw records,340249,340249
+stores null or repeated keys,0,0
+customers null or repeated keys,0,0
+riders null or repeated keys,0,0
+assignment null or repeated keys,0,0
+rates null or repeated keys,0,0
+Unassigned or missing customer records,0,0
+Incorrect date or arm,0,0
+Users assigned,42000,42000
+Unknown timezone markers,0,0
+Unmatched store or rider city,0,0
+Non-test customer city mismatches,0,0
+"Duplicate financial, logistics or time conflicts",0,0
+Unique business event keys,336547,336547
+"Invalid refund sign, suffix, customer, store or parent",0,0
+Refund exceeds GMV or missing delivery inputs,0,0
+Delivery IDs,316981,316981
+Pre-launch night deliveries,0,0
+Post-launch rows,173726,173726
+Invalid night store or missing tariff,0,0
+Night fee violations,0,0
+Store-nights in calendar,896,896
+Night fixed cost,2060800.00,2060800
+Unallocated fixed cost excluding empty nights,-0.0,0
+Pre vs post reconciliation,316981,316981
+No event loss,336547,336547
