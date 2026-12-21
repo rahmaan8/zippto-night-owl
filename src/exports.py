@@ -23,7 +23,7 @@ def answer_table(c,out):
         rows.append([num,title,' / '.join(lines),sql.strip()])
     assert len(rows)==12
     with (out/'answers.csv').open('w',newline='') as f:
-        w=csv.writer(f)
+        w=csv.writer(f,lineterminator='\n')
         w.writerow(['Q','Question','Answer','DuckDB SQL'])
         w.writerows(rows)
     md=['# Answers and executable SQL','',
