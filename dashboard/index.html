@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Owl · Streamlit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+<style>body{margin:0;font:16px system-ui;color:#192443}#nav{position:fixed;top:0;left:0;right:0;z-index:9999999;background:#242348;padding:7px 18px;display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#fff;flex-wrap:wrap}#nav a{color:#ddd8ff}#app{height:100dvh}.intro{padding:28px}</style>
+</head><body><div id="nav"><b>Streamlit</b><a href="lite.html">Low-bandwidth view</a></div>
+<div id="app"><div class="intro">Starting Streamlit in your browser…</div></div>
+<script type="module">
+const app=document.querySelector('#app');
+try{
+const {mount}=await import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js');
+const [src,data]=await Promise.all(['streamlit_app.py','data.json'].map(async p=>{let r=await fetch(p);if(!r.ok)throw Error(p);return r.text()}));
+mount({entrypoint:'streamlit_app.py',files:{'streamlit_app.py':src,'dashboard/data.json':data},streamlitConfig:{'theme.base':'light','theme.primaryColor':'#5A45C3','client.toolbarMode':'minimal'}},app);
+const observer=new MutationObserver(()=>{if(app.querySelector('.owl-head')){document.querySelector('#nav').remove();observer.disconnect()}});
+observer.observe(app,{childList:true,subtree:true});
+}catch(err){app.innerHTML='<div class="intro">This browser could not load the Streamlit runtime. <a href="lite.html">Low-bandwidth view with the same data.</a></div>'}
+</script></body></html>

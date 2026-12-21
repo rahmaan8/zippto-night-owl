@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Owl · Quick view</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#192442;background:#f6f7fc;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:0 auto;padding:26px 4%}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{background:#192442;border-radius:15px;color:white;padding:20px 24px;margin-bottom:20px}header p{color:#e0e2f6;font-size:14px}h1{font-size:28px;line-height:1.3;letter-spacing:-.8px}h1,p{margin:0}h2{font-size:20px;margin:8px 0 12px;letter-spacing:-.5px}
+a{color:#5742b5;font-weight:600}header a{color:white;font-size:14px}nav{gap:18px}
+#controls,.cards,.pair{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:14px 0}
+label,small{font-size:14px;color:#4d5875}select,button{border:1px solid #dbe0ea;background:white;color:#192442;border-radius:8px;font:inherit;padding:10px;cursor:pointer}select{margin-top:5px;width:100%;appearance:none;padding-right:26px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23545972' fill='none' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 11px center}
+.cards{grid-template-columns:repeat(3,1fr);margin-bottom:8px}
+article,.box{background:white;border:1px solid #dee2ef;padding:16px 18px;border-radius:12px;min-width:0}
+strong{display:block;font-size:clamp(19px,2.5vw,28px);letter-spacing:-.8px}.pair{grid-template-columns:1.3fr 1fr}
+.line{font-size:15px;line-height:1.9}.total{border-top:1px solid #d9dfeb;font-weight:bold;margin-top:6px;padding-top:5px}
+.strip{display:grid;grid-template-columns:repeat(8,1fr);align-items:end;min-width:405px;text-align:center;gap:5px;height:192px}.strip span{font-size:13px;font-weight:600}.bar{background:#6651ce;border-radius:4px 4px 0 0;margin:4px auto 0;width:72%;display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px;width:100%}th,td{padding:12px 8px;border-bottom:1px solid #e9ecf5}th:first-child,td:first-child{text-align:left}td button{border:none;padding:0;font-weight:650;color:#5742B5;text-decoration:underline}
+footer{margin:20px auto;font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:750px){main{padding:12px}header{padding:16px}h1{font-size:24px}#controls,.cards{grid-template-columns:repeat(2,1fr);gap:8px}.pair{grid-template-columns:1fr}article{padding:12px}strong{font-size:clamp(16px,4.35vw,21px)}article:nth-child(2) strong{font-size:clamp(14px,3.92vw,21px)}select{font-size:16px}.box{padding:14px}.line{font-size:14px}nav{gap:12px}#controls label:last-child{grid-column:span 2}}
+</style></head><body>
+<main><header><div><h1>Zippto / Night Owl</h1><p>28 Sep – 22 Nov 2026 &nbsp; · &nbsp; IST</p></div><nav><a href="./">Streamlit</a><a href="Zippto-Night-Owl.pdf">Report</a><a href="CFO-Memo.pdf">CFO memo</a></nav></header>
+<div id="controls">
+<label>City<select id="city"><option value="All">All cities</option></select></label>
+<label>Hour band<select id="band"><option value="Night">Night · 00–04</option><option value="Day">Day · 04–24</option><option value="All">All hours</option></select></label>
+<label>Week<select id="week"><option value="0">All weeks</option></select></label>
+<label>Experiment group<select id="arm"><option value="All">Both groups</option><option value="free_delivery">Free delivery</option><option value="control">Control</option></select></label>
+<label>Store<select id="store"><option value="All">All stores</option></select></label>
+</div>
+<div id="main" aria-live="polite">Loading the aggregate data…</div>
+<footer><a href="https://github.com/rahmaan8/zippto-night-owl/blob/main/results/answers.md">12 answers with SQL</a><a href="https://github.com/rahmaan8/zippto-night-owl">Source on GitHub</a><a href="./">Experiment, forecast and data chat in Streamlit</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const nf=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cash=x=>(x<0?'−':'')+'₹'+nf(Math.abs(x),2);
+const color=x=>x<0?'#B83E27':'#02796C';
+const pct=x=>nf(x*100,2)+'%';
+const metrics=r=>[nf(r.orders),cash(r.gmv),cash(r.gmv/r.orders),cash(r.cm/r.orders),pct(r.repeaters/r.buyers),pct(r.ontime/r.orders)];
+const titles=['Orders','GMV','AOV','CM / order','Repeat','On time'];
+fetch('data.json').then(r=>r.json()).then(data=>{
+ const cells=new Map(data.cells.map(row=>[row.slice(0,4).join('/'),Object.fromEntries(data.columns.map((col,i)=>[col,row[i]]))]));
+ const cities=[...new Set(Object.values(data.stores))].sort();
+ cities.forEach(c=>el('city').add(new Option(c,c)));
+ data.weekly.forEach(r=>el('week').add(new Option('W'+r.week+' · '+r.week_start.slice(5),r.week)));
+ function display(){
+  const [city,band,w,arm]=['city','band','week','arm'].map(x=>el(x).value);
+  const get=(name,week=w)=>cells.get([name,band,week,arm].join('/'));
+  const available=Object.keys(data.stores).filter(k=>data.stores[k]===city&&get(k));
+  const prev=el('store').value;
+  el('store').replaceChildren(new Option(city==='All'?'Select city first':'All stores','All'),...available.map(k=>new Option(k,k)));
+  el('store').disabled=city==='All';
+  if(available.includes(prev))el('store').value=prev;
+  const area=el('store').value==='All'?city:el('store').value;
+  const r=get(area), m=metrics(r),wk=data.weekly.map(t=>get(area,t.week).orders);
+  const bridge=[['Goods margin',.22*(r.gmv-r.discount)],['Delivery fee',r.fee],['Net revenue',r.revenue],['Rider',-r.rider],['Packaging',-r.packaging],['Store',-r.fixed],['Contribution',r.cm]];
+  let html='<div class="cards">'+m.map((v,i)=>'<article><small>'+titles[i]+'</small><strong style="color:'+(i===3?color(r.cm):'#192442')+'">'+v+'</strong></article>').join('')+'</div>';
+  html+='<small>'+nf(r.repeaters)+' of '+nf(r.buyers)+' buyers placed two or more orders within the selection. On-time deliveries met the recorded promise.</small>';
+  html+='<div class="pair"><div class="box"><h2>Orders by week</h2><div class="scroll"><div class="strip">'+wk.map((v,i)=>'<span>'+nf(v)+'<i class="bar" style="opacity:'+(+w&&+w!==i+1?.4:1)+';height:'+145*v/Math.max(...wk)+'px"></i>W'+(i+1)+'</span>').join('')+'</div></div></div>';
+  html+='<div class="box"><h2>Margin per order</h2>'+bridge.map(([k,v],i)=>'<div class="line '+(i===6?'total':'')+'"><span>'+k+'</span><span style="color:'+(i===6?color(v):'#192442')+'">'+cash(v/r.orders)+'</span></div>').join('')+'</div></div>';
+  const peers=city==='All'?cities:available,heading=city==='All'?'City':'Store';
+  html+='<div class="box"><h2>'+heading+' comparison</h2><div class="scroll"><table><thead><tr><th>'+heading+'</th>'+titles.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+peers.map(p=>'<tr><td><button data-key="'+p+'">'+p+'</button></td>'+metrics(get(p)).map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><small>Select a name to drill down. Store costs are allocated across each store’s deliveries that night.</small></div>';
+  el('main').innerHTML=html;
+  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{el(city==='All'?'city':'store').value=b.dataset.key;display();window.scrollTo(0,0)});
+ }
+ el('controls').onchange=display;display();
+}).catch(()=>{el('main').innerHTML='Data could not load. <a href="Zippto-Night-Owl.pdf">Open the full report</a>.'});
+</script></body></html>
